@@ -18,7 +18,7 @@ MODS = [
     ('playeranimator', 'player-animation-lib-forge-1.0.2-rc1+1.20.jar'),
     ('bendy-lib', 'bendy-lib-forge-4.0.0.jar'),
 ]
-OWN = [os.path.join(HERE, '..', 'narasidecraft', 'build', 'libs', 'narasidecraft-1.0.0.jar')]
+OWN = [os.path.join(HERE, '..', 'narasidecraft-public', 'build', 'libs', 'narasidecraft-1.0.0-public.jar')]
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=U)).read()
