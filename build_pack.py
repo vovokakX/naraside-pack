@@ -5,7 +5,7 @@ import hashlib, json, os, shutil, sys, urllib.request, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = {'User-Agent': 'naraside-pack-builder/1.0'}
-PACK_VERSION = '1.0.0'
+PACK_VERSION = '1.0.2'
 MC, FORGE = '1.20.1', '47.4.28'
 # (slug Modrinth, точное имя файла версии)
 MODS = [
@@ -17,8 +17,19 @@ MODS = [
     ('cloth-config', 'cloth-config-11.1.136-forge.jar'),
     ('playeranimator', 'player-animation-lib-forge-1.0.2-rc1+1.20.jar'),
     ('bendy-lib', 'bendy-lib-forge-4.0.0.jar'),
+    ('kotlin-for-forge', 'kotlinforforge-4.11.0-all.jar'),
+    # аддоны Hex Casting и прочее (с 1.0.1)
+    ('hexal', 'hexal-forge-1.20.1-0.3.1.jar'),
+    ('moreiotas', 'moreiotas-forge-1.20.1-0.1.2.jar'),
+    ('hexflow', 'hexFlow-forge-1.20.1-0.7.0.jar'),
+    ('hextweaks', 'hextweaks-5.3.3.jar'),
+    ('architectury-api', 'architectury-9.2.14-forge.jar'),
+    ('farmers-delight', 'FarmersDelight-1.20.1-1.3.4.jar'),
+    ('geckolib', 'geckolib-forge-1.20.1-4.8.6.jar'),
 ]
-OWN = [os.path.join(HERE, '..', 'narasidecraft-public', 'build', 'libs', 'narasidecraft-1.0.0-public.jar')]
+# Серверные моды (narasideadmin, narasideauth, narasidedims, narasideguard, Chunky) в сборку игроков НЕ входят.
+OWN = [os.path.join(HERE, '..', 'narasidecraft-public', 'build', 'libs', 'narasidecraft-1.0.0-public.jar'),
+       os.path.join(HERE, '..', 'narasidetab', 'build', 'libs', 'narasidetab-1.0.0.jar')]
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=U)).read()
@@ -40,7 +51,7 @@ for slug, fname in MODS:
     print('ok', fname)
 
 index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': PACK_VERSION, 'name': 'NaraSide Craft',
-         'summary': 'Сборка сервера NaraSide Craft: магия Hex Casting и NaraSide Craft.',
+         'summary': 'Сборка сервера NaraSide Craft: магия Hex Casting с аддонами и NaraSide Craft.',
          'files': files, 'dependencies': {'minecraft': MC, 'forge': FORGE}}
 dist = os.path.join(HERE, 'dist'); shutil.rmtree(dist, ignore_errors=True); os.makedirs(dist)
 credits_txt = ('Сборка NaraSide Craft ' + PACK_VERSION + f'\nMinecraft {MC}, Forge {FORGE}\n\nСторонние моды (принадлежат своим авторам, распространяются по их лицензиям):\n'
