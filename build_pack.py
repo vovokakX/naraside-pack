@@ -1,11 +1,11 @@
 """Собирает NaraSide-Craft.mrpack и NaraSide-Craft-mods.zip.
 Сторонние моды — по ссылкам Modrinth (в mrpack) и скачанные с проверкой хеша (в zip).
 Свои моды берутся из ../narasidecraft/build/libs."""
-import hashlib, json, os, shutil, sys, urllib.request, zipfile
+import hashlib, json, os, re, shutil, sys, urllib.request, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = {'User-Agent': 'naraside-pack-builder/1.0'}
-PACK_VERSION = '1.0.2'
+PACK_VERSION = '1.0.3'
 MC, FORGE = '1.20.1', '47.4.28'
 # (slug Modrinth, точное имя файла версии)
 MODS = [
@@ -28,13 +28,18 @@ MODS = [
     ('geckolib', 'geckolib-forge-1.20.1-4.8.6.jar'),
 ]
 # Серверные моды (narasideadmin, narasideauth, narasidedims, narasideguard, Chunky) в сборку игроков НЕ входят.
-OWN = [os.path.join(HERE, '..', 'narasidecraft-public', 'build', 'libs', 'narasidecraft-1.0.0-public.jar'),
-       os.path.join(HERE, '..', 'narasidetab', 'build', 'libs', 'narasidetab-1.0.0.jar')]
+# свои моды: (собранный jar, имя в сборке — с версией сборки, чтобы автообновление видело новую версию)
+OWN_SRC = [(os.path.join(HERE, '..', 'narasidecraft-public', 'build', 'libs', 'narasidecraft-1.0.0-public.jar'), 'narasidecraft-public-{v}.jar'),
+           (os.path.join(HERE, '..', 'narasidetab', 'build', 'libs', 'narasidetab-1.0.0.jar'), 'narasidetab-{v}.jar')]
+REPO = 'vovokakX/naraside-pack'
+def prefix(fname):  # «hexal-forge-1.20.1-0.3.1.jar» -> «hexal-forge-»
+    m = re.match(r'(.*?-)\d', fname)
+    return m.group(1) if m else fname
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=U)).read()
 
-files, credits = [], []
+files, credits, manifest = [], [], []
 cache = os.path.join(HERE, 'cache'); os.makedirs(cache, exist_ok=True)
 for slug, fname in MODS:
     proj = json.loads(get(f'https://api.modrinth.com/v2/project/{slug}'))
@@ -47,6 +52,7 @@ for slug, fname in MODS:
         open(path, 'wb').write(data)
     files.append({'path': 'mods/' + fname, 'hashes': {'sha1': f['hashes']['sha1'], 'sha512': f['hashes']['sha512']},
                   'env': {'client': 'required', 'server': 'required'}, 'downloads': [f['url']], 'fileSize': f['size']})
+    manifest.append({'file': fname, 'prefix': prefix(fname), 'url': f['url'], 'sha1': f['hashes']['sha1'], 'size': f['size']})
     credits.append(f"- {proj['title']} — {fname} — лицензия {proj['license']['id']} — https://modrinth.com/mod/{proj['slug']}")
     print('ok', fname)
 
@@ -54,6 +60,13 @@ index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': PACK_VERSION, 'na
          'summary': 'Сборка сервера NaraSide Craft: магия Hex Casting с аддонами и NaraSide Craft.',
          'files': files, 'dependencies': {'minecraft': MC, 'forge': FORGE}}
 dist = os.path.join(HERE, 'dist'); shutil.rmtree(dist, ignore_errors=True); os.makedirs(dist)
+OWN = []
+for src, name in OWN_SRC:
+    name = name.format(v=PACK_VERSION); dst = os.path.join(dist, name); shutil.copy(src, dst); OWN.append(dst)
+    data = open(dst, 'rb').read()
+    manifest.append({'file': name, 'prefix': name.split('-')[0] + '-', 'sha1': hashlib.sha1(data).hexdigest(), 'size': len(data),
+                     'url': f'https://github.com/{REPO}/releases/download/v{PACK_VERSION}/{name}'})
+json.dump({'version': PACK_VERSION, 'mods': manifest}, open(os.path.join(dist, 'naraside-pack.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 credits_txt = ('Сборка NaraSide Craft ' + PACK_VERSION + f'\nMinecraft {MC}, Forge {FORGE}\n\nСторонние моды (принадлежат своим авторам, распространяются по их лицензиям):\n'
                + '\n'.join(credits) + '\n\nNaraSide Craft — мод сервера NaraSide.\n'
                '«Дженни» в новогоднем ивенте — по модели "jenny" от sharkdark10161 (Sketchfab, CC BY 4.0), переработано.\n')
