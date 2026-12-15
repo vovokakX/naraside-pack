@@ -5,7 +5,7 @@ import hashlib, json, os, re, shutil, sys, urllib.request, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = {'User-Agent': 'naraside-pack-builder/1.0'}
-PACK_VERSION = '1.0.3'
+PACK_VERSION = '1.0.4'
 MC, FORGE = '1.20.1', '47.4.28'
 # (slug Modrinth, точное имя файла версии)
 MODS = [
@@ -29,7 +29,7 @@ MODS = [
 ]
 # Серверные моды (narasideadmin, narasideauth, narasidedims, narasideguard, Chunky) в сборку игроков НЕ входят.
 # свои моды: (собранный jar, имя в сборке — с версией сборки, чтобы автообновление видело новую версию)
-OWN_SRC = [(os.path.join(HERE, '..', 'narasidecraft-public', 'build', 'libs', 'narasidecraft-1.0.0-public.jar'), 'narasidecraft-public-{v}.jar'),
+OWN_SRC = [(os.path.join(HERE, '..', 'narasidecraft', 'build', 'libs', 'narasidecraft-1.0.0.jar'), 'narasidecraft-{v}.jar'),
            (os.path.join(HERE, '..', 'narasidetab', 'build', 'libs', 'narasidetab-1.0.0.jar'), 'narasidetab-{v}.jar')]
 REPO = 'vovokakX/naraside-pack'
 def prefix(fname):  # «hexal-forge-1.20.1-0.3.1.jar» -> «hexal-forge-»
