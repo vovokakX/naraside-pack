@@ -4,8 +4,9 @@ import hashlib, json, os, re, shutil, sys, urllib.parse, urllib.request, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'release-season2', 'client', 'mods')
-PACK_VERSION, MC, FORGE = '2.0.0', '1.20.1', '47.4.28'
-OWN = ('naraside-', 'narasidepacks-')
+PACK_VERSION, MC, FORGE = '2.0.1', '1.20.1', '47.4.28'
+OWN = ('naraside-', 'narasidepacks-', 'narasideupdater-')
+RELEASE = f'https://github.com/vovokakX/naraside-pack/releases/download/v{PACK_VERSION}/'
 H = {'User-Agent': 'naraside-pack-tool/1.0', 'Content-Type': 'application/json'}
 
 def api(path, body=None):
@@ -16,7 +17,7 @@ sha = {hashlib.sha1(open(os.path.join(SRC, f), 'rb').read()).hexdigest(): f for 
 own = [f for f in sha.values() if f.startswith(OWN)]
 vers = api('version_files', {'hashes': list(sha), 'algorithm': 'sha1'})
 missing = [f for h, f in sha.items() if h not in vers and f not in own]
-assert len(own) == 2 and not missing, (own, missing)
+assert len(own) == len(OWN) and not missing, (own, missing)
 proj = {p['id']: p for p in api('projects?ids=' + urllib.parse.quote(json.dumps(list({v['project_id'] for v in vers.values()}))))}
 
 files, simple, credits = [], [], []
@@ -31,7 +32,7 @@ files.sort(key=lambda x: x['path'].lower()); simple.sort(key=lambda x: x['file']
 
 packs = [urllib.parse.unquote(u) for u in re.findall(r'new Pack\("([^"]+)"', open(os.path.join(HERE, '..', 'narasidepacks/src/main/java/net/naraside/packs/Packs.java'), encoding='utf-8').read())]
 credits_txt = (f'Сборка NaraSide Craft {PACK_VERSION}\nMinecraft {MC}, Forge {FORGE}\n\nСторонние моды принадлежат своим авторам и скачиваются с Modrinth:\n' + '\n'.join(credits)
-               + '\n\nРесурспаки (скачивает с Modrinth мод NaraSide Packs):\n' + '\n'.join('- ' + p[:-4] for p in packs) + '\n\nNaraSide и NaraSide Packs — моды сервера NaraSide.\n')
+               + '\n\nРесурспаки (скачивает с Modrinth мод NaraSide Packs):\n' + '\n'.join('- ' + p[:-4] for p in packs) + '\n\nNaraSide, NaraSide Packs и NaraSide Updater — моды сервера NaraSide.\n')
 index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': PACK_VERSION, 'name': 'NaraSide Craft', 'summary': 'Сборка сервера NaraSide Craft, второй сезон.',
          'files': files, 'dependencies': {'minecraft': MC, 'forge': FORGE}}
 
@@ -59,5 +60,13 @@ with zipfile.ZipFile(os.path.join(dist, 'NaraSide-Craft-mods.zip'), 'w', zipfile
     z.writestr('КАК УСТАНОВИТЬ.txt', b'\xef\xbb\xbf' + crlf(howto).encode())
     z.writestr('CREDITS.txt', b'\xef\xbb\xbf' + crlf(credits_txt).encode())
 open(os.path.join(HERE, 'CREDITS.md'), 'w', encoding='utf-8').write(credits_txt)
+# список для NaraSide Updater: игра игроков сверяется с ним при запуске. Без него и своих jar в релизе автообновление не сработает
+sha256 = lambda f: hashlib.sha256(open(os.path.join(SRC, f), 'rb').read()).hexdigest()
+disk = {h: f for h, f in sha.items()}
+lines = [PACK_VERSION] + [f"{sha256(disk[x['sha1']])}\t{x['url']}\t{x['file']}" for x in simple]
+for f in own:
+    shutil.copy(os.path.join(SRC, f), dist)
+    lines.append(f'{sha256(f)}\t{RELEASE}{f}\t{f}')
+open(os.path.join(dist, 'naraside-pack.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
 print(len(files), 'модов с Modrinth, свои:', own, 'ресурспаков:', len(packs))
 for n in os.listdir(dist): print(n, os.path.getsize(os.path.join(dist, n)))

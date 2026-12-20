@@ -1,4 +1,4 @@
-Сборка NaraSide Craft 2.0.0
+Сборка NaraSide Craft 2.0.1
 Minecraft 1.20.1, Forge 47.4.28
 
 Сторонние моды принадлежат своим авторам и скачиваются с Modrinth:
@@ -68,4 +68,4 @@ Minecraft 1.20.1, Forge 47.4.28
 - Enhanced Audio r7
 - Gentler Weather Sounds 2.3.0
 
-NaraSide и NaraSide Packs — моды сервера NaraSide.
+NaraSide, NaraSide Packs и NaraSide Updater — моды сервера NaraSide.
