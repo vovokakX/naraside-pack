@@ -1,4 +1,4 @@
-Сборка NaraSide Craft 2.0.1
+Сборка NaraSide Craft 2.0.2
 Minecraft 1.20.1, Forge 47.4.28
 
 Сторонние моды принадлежат своим авторам и скачиваются с Modrinth:
