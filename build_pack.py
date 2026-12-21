@@ -4,7 +4,7 @@ import hashlib, json, os, re, shutil, sys, urllib.parse, urllib.request, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'release-season2', 'client', 'mods')
-PACK_VERSION, MC, FORGE = '2.0.3', '1.20.1', '47.4.28'
+PACK_VERSION, MC, FORGE = '2.0.4', '1.20.1', '47.4.28'
 OWN = ('naraside-', 'narasidepacks-', 'narasideupdater-')
 RELEASE = f'https://github.com/vovokakX/naraside-pack/releases/download/v{PACK_VERSION}/'
 H = {'User-Agent': 'naraside-pack-tool/1.0', 'Content-Type': 'application/json'}
