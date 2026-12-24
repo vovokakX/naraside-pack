@@ -4,7 +4,7 @@ import hashlib, json, os, re, shutil, sys, urllib.parse, urllib.request, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'release-season2', 'client', 'mods')
-PACK_VERSION, MC, FORGE = '2.0.10', '1.20.1', '47.4.28'
+PACK_VERSION, MC, FORGE = '2.0.11', '1.20.1', '47.4.28'
 OWN = ('naraside-', 'narasidepacks-', 'narasideupdater-')
 RELEASE = f'https://github.com/vovokakX/naraside-pack/releases/download/v{PACK_VERSION}/'
 H = {'User-Agent': 'naraside-pack-tool/1.0', 'Content-Type': 'application/json'}
@@ -13,6 +13,17 @@ def api(path, body=None):
     d = json.dumps(body).encode() if body is not None else None
     return json.load(urllib.request.urlopen(urllib.request.Request('https://api.modrinth.com/v2/' + path, d, H)))
 
+# чего в клиентских файлах быть не должно: список лежит вне репозитория, он публичный
+_words = [w for w in open(os.path.join(HERE, '..', 'pack_forbidden.txt'), encoding='utf-8').read().split('\n') if w.strip()]
+assert _words, 'pack_forbidden.txt пуст'
+for _f in os.listdir(SRC):
+    assert not [w for w in _words if w in _f], _f
+    if _f.startswith('naraside-') and _f.endswith('.jar'):
+        with zipfile.ZipFile(os.path.join(SRC, _f)) as _z:
+            for _n in _z.namelist():
+                _b = _z.read(_n)
+                _bad = [w for w in _words if w in _n or w.encode() in _b]
+                assert not _bad, (_f, _n, _bad)
 sha = {hashlib.sha1(open(os.path.join(SRC, f), 'rb').read()).hexdigest(): f for f in sorted(os.listdir(SRC)) if f.endswith('.jar')}
 own = [f for f in sha.values() if f.startswith(OWN)]
 vers = api('version_files', {'hashes': list(sha), 'algorithm': 'sha1'})

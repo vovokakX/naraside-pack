@@ -1,10 +1,9 @@
-Сборка NaraSide Craft 2.0.10
+Сборка NaraSide Craft 2.0.11
 Minecraft 1.20.1, Forge 47.4.28
 
 Сторонние моды принадлежат своим авторам и скачиваются с Modrinth:
 - [EMF] Entity Model Features — entity_model_features-3.3.16-1.20.1-forge.jar — лицензия LGPL-3.0-only — https://modrinth.com/mod/entity-model-features
 - [ETF] Entity Texture Features — entity_texture_features-7.2.9-1.20.1-forge.jar — лицензия LGPL-3.0-only — https://modrinth.com/mod/entitytexturefeatures
-- AmbientSounds — AmbientSounds_FORGE_v6.4.0_mc1.20.1.jar — лицензия LGPL-3.0-only — https://modrinth.com/mod/ambientsounds
 - Architectury API — architectury-9.2.14-forge.jar — лицензия LGPL-3.0-only — https://modrinth.com/mod/architectury-api
 - Better Combat — bettercombat-forge-1.9.0+1.20.1.jar — лицензия All-Rights-Reserved — https://modrinth.com/mod/better-combat
 - Caelus API — caelus-forge-3.2.0+1.20.1.jar — лицензия LGPL-3.0-or-later — https://modrinth.com/mod/caelus
